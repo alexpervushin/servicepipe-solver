@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "servicepipe-solver"
+version = "0.1.0"
+description = "Pure-Python solver for the ServicePipe anti-bot: arm a session (PoW + signed fingerprint) and solve the rotate-captcha, no browser in the request path."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["servicepipe", "anti-bot", "scraping", "captcha", "wasm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Intended Audience :: Developers",
+    "Topic :: Internet :: WWW/HTTP",
+]
+dependencies = [
+    "wreq>=0.12",       # Chrome-emulating TLS/HTTP2 client (default transport)
+    "wasmtime>=46",     # runs the checkjs / captcha WASM (spsc PoW, spjs + captcha signing)
+]
+
+[project.optional-dependencies]
+# Flow B (rotate-captcha) — heavy local model; only needed when a captcha is actually solved.
+captcha = ["torch>=2.0", "torchvision>=0.15", "pillow>=10", "numpy>=1.24"]
+# Ready-made Scrapy integration (contrib.scrapy). Chrome-TLS download handler for coherent fingerprint.
+scrapy = ["scrapy>=2.11", "scrapy-impersonate>=1.1"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+
+[project.urls]
+Homepage = "https://github.com/your-org/servicepipe-solver"
+Source = "https://github.com/your-org/servicepipe-solver"
+
+[tool.hatch.build.targets.wheel]
+packages = ["servicepipe_solver"]
+artifacts = ["*.wasm", "*.json"]
+
+[tool.hatch.build.targets.sdist]
+include = ["servicepipe_solver", "README.md"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["servicepipe_solver"]
+# vendored upstream code (rotate-captcha-crack) is kept pristine — neither linted nor formatted
+extend-exclude = ["servicepipe_solver/_vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4"]
+# obfuscated single-letter locals mirror the WASM/protobuf wire and are unavoidable in the codecs
+ignore = ["E741"]
+
+[tool.mypy]
+python_version = "3.12"  # analysis target; runtime still supports >=3.11
+packages = ["servicepipe_solver"]
+ignore_missing_imports = true
+exclude = ['servicepipe_solver/_vendor/']
+
+[[tool.mypy.overrides]]
+# heavy / optional deps: don't parse their stubs (numpy's 3.12-only syntax trips a 3.11 target)
+module = ["numpy.*", "torch.*", "torchvision.*", "scrapy.*", "wreq.*", "wasmtime.*", "PIL.*"]
+follow_imports = "skip"
+ignore_missing_imports = true

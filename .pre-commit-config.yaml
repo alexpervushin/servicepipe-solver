@@ -1,0 +1,23 @@
+# Hooks run the project's own pinned tools via `uv run`, so their versions come from uv.lock —
+# one source of truth, no drift between pre-commit, CI, and local dev. Requires `uv` on PATH.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff (format)
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: mypy
+        name: mypy
+        entry: uv run mypy servicepipe_solver
+        language: system
+        files: ^servicepipe_solver/
+        pass_filenames: false
