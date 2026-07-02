@@ -30,8 +30,8 @@ scrapy = ["scrapy>=2.11", "scrapy-impersonate>=1.1"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
-Homepage = "https://github.com/your-org/servicepipe-solver"
-Source = "https://github.com/your-org/servicepipe-solver"
+Homepage = "https://github.com/alexpervushin/servicepipe-solver"
+Source = "https://github.com/alexpervushin/servicepipe-solver"
 
 [tool.hatch.build.targets.wheel]
 packages = ["servicepipe_solver"]
