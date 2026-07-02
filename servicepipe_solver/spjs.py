@@ -37,7 +37,7 @@ class SpjsBuilder:
         self.fingerprint = fingerprint or FingerprintBuilder(profile=profile)
 
     def build(self, origin: str, spid: str, spsc: str, *, key: int | None = None) -> tuple[str, bytes]:
-        """Return ``(spjs, fingerprint_bytes)``. ``origin`` e.g. ``https://www.onlinetrade.ru``."""
+        """Return ``(spjs, fingerprint_bytes)``. ``origin`` e.g. ``https://www.example.com``."""
         sc_ts = Spsc.parse(spsc).timestamp
         id_uid = Spid.parse(spid).uid
 

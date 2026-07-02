@@ -3,7 +3,7 @@
 Public API::
 
     from servicepipe_solver import solve
-    res = await solve("https://www.vseinstrumenti.ru/product/...", allow_captcha=True)
+    res = await solve("https://example.com/product/...", allow_captcha=True)
     if res.ok:
         page = await res.client.get(url, cookies=res.cookies)
 
@@ -15,7 +15,14 @@ from __future__ import annotations
 
 import logging
 
-from .config import DEFAULT_PERSONA, DEFAULT_PROFILE, CheckjsProfile, Persona
+from .config import (
+    DEFAULT_PERSONA,
+    DEFAULT_PROFILE,
+    DEFAULT_SETTINGS,
+    CheckjsProfile,
+    Persona,
+    SolveSettings,
+)
 from .errors import (
     CaptchaExtraNotInstalled,
     ChallengeError,
@@ -43,8 +50,10 @@ __all__ = [
     "WreqTransport",
     "Persona",
     "CheckjsProfile",
+    "SolveSettings",
     "DEFAULT_PERSONA",
     "DEFAULT_PROFILE",
+    "DEFAULT_SETTINGS",
     "SolverError",
     "ChallengeError",
     "WasmError",

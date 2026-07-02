@@ -76,11 +76,24 @@ class WreqTransport:
     Pass a pre-built ``client`` (e.g. configured with a proxy) to reuse it, or ``client_kwargs`` to
     tweak the default construction. The wreq TLS emulation is derived from ``persona.chrome_major``
     (falling back to the newest Chrome emulation wreq offers if that exact version is unavailable).
+
+    ``timeout_s`` is a convenience for wreq's ``timeout`` client option (applied from connect until the
+    body finishes); pass seconds and it is wrapped into a ``timedelta``. An explicit ``timeout=`` in
+    ``client_kwargs`` takes precedence. Network timeouts live here rather than on the solve settings
+    because the transport is an injectable seam with no view of the solve context.
     """
 
-    def __init__(self, *, persona: Persona = DEFAULT_PERSONA, client: Any = None, **client_kwargs: Any):
+    def __init__(
+        self,
+        *,
+        persona: Persona = DEFAULT_PERSONA,
+        client: Any = None,
+        timeout_s: float | None = None,
+        **client_kwargs: Any,
+    ):
         self.persona = persona
         self._client = client
+        self._timeout_s = timeout_s
         self._client_kwargs = client_kwargs
 
     @staticmethod
@@ -95,6 +108,8 @@ class WreqTransport:
         return getattr(emulation_enum, chromes[-1])
 
     def _build_client(self) -> Any:
+        import datetime
+
         import wreq
         from wreq.emulation import Emulation
 
@@ -103,6 +118,8 @@ class WreqTransport:
             "tls_verify": True,
             "cookie_store": True,
         }
+        if self._timeout_s is not None:
+            kwargs["timeout"] = datetime.timedelta(seconds=self._timeout_s)
         kwargs.update(self._client_kwargs)
         return wreq.Client(**kwargs)
 

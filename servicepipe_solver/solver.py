@@ -11,7 +11,14 @@ from __future__ import annotations
 import os
 from urllib.parse import urlsplit
 
-from .config import DEFAULT_PERSONA, DEFAULT_PROFILE, CheckjsProfile, Persona
+from .config import (
+    DEFAULT_PERSONA,
+    DEFAULT_PROFILE,
+    DEFAULT_SETTINGS,
+    CheckjsProfile,
+    Persona,
+    SolveSettings,
+)
 from .context import CaptureSink, SolveContext
 from .result import Flow, SolveResult
 from .transport import Transport, WreqTransport, reusable_client
@@ -42,11 +49,13 @@ class SPSolver:
         transport: Transport | None = None,
         persona: Persona = DEFAULT_PERSONA,
         profile: CheckjsProfile = DEFAULT_PROFILE,
+        settings: SolveSettings = DEFAULT_SETTINGS,
         capture: CaptureSink | None = None,
     ):
         self.origin = origin.rstrip("/")
         self.persona = persona
         self.profile = profile
+        self.settings = settings
         self.capture = capture
         self._transport = transport
 
@@ -65,6 +74,7 @@ class SPSolver:
             transport=transport,
             persona=self.persona,
             profile=self.profile,
+            settings=self.settings,
             capture=self.capture,
         )
         try:
@@ -84,6 +94,7 @@ async def solve(
     allow_captcha: bool = False,
     persona: Persona = DEFAULT_PERSONA,
     profile: CheckjsProfile = DEFAULT_PROFILE,
+    settings: SolveSettings = DEFAULT_SETTINGS,
     capture: CaptureSink | None = None,
 ) -> SolveResult:
     """Arm a session for ``url``. ``origin`` defaults to the URL's scheme+host.
@@ -97,5 +108,5 @@ async def solve(
     if transport is None and client is not None:
         transport = WreqTransport(persona=persona, client=client)
     return await SPSolver(
-        origin, transport=transport, persona=persona, profile=profile, capture=capture
+        origin, transport=transport, persona=persona, profile=profile, settings=settings, capture=capture
     ).solve(url, allow_captcha=allow_captcha)

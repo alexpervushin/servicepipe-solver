@@ -93,3 +93,22 @@ class Persona:
 
 
 DEFAULT_PERSONA = Persona()
+
+
+@dataclass(frozen=True)
+class SolveSettings:
+    """Per-solve behavioural knobs for the arming + captcha loops.
+
+    These govern the *solve* control flow — how many escalation stages to re-arm through, how long to
+    pause like a human before the first product hit, how many captcha attempts to make — not the wire
+    protocol. Network-level knobs such as request timeouts live on the transport instead (see
+    :class:`~servicepipe_solver.transport.WreqTransport`), because the transport is an injectable seam
+    that never sees the solve context.
+    """
+
+    max_stages: int = 8
+    warmup_delay_s: float = 1.5
+    captcha_max_attempts: int = 4
+
+
+DEFAULT_SETTINGS = SolveSettings()

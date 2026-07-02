@@ -27,6 +27,11 @@ from .wire import Spid, Spsc, signed_payload_md5
 
 _REDIRECT = (301, 302, 303, 307, 308)
 
+# A fetched captcha image below this many bytes is a served error/placeholder, not a real challenge.
+_MIN_CAPTCHA_IMG_BYTES = 500
+# A bless response smaller than this is still an interstitial, not the real page behind the captcha.
+_MIN_REAL_PAGE_BYTES = 5000
+
 
 class CaptchaSolver:
     """Runs the flow-B rotate-captcha loop."""
@@ -43,12 +48,11 @@ class CaptchaSolver:
         checkjs: str,
         state: ArmedStage | None,
         cookies: dict,
-        *,
-        max_attempts: int = 4,
     ) -> SolveResult:
         ctx = self.ctx
         client = ctx.client
         version = ctx.profile.version
+        max_attempts = ctx.settings.captcha_max_attempts
         spsc = state.spsc if state else ""
         spid_val = state.spid if state else ""
         spjs = state.spjs if state else ""
@@ -100,7 +104,7 @@ class CaptchaSolver:
                 cookies=cookies,
             )
             img = await ri.bytes()
-            if ri.status != 200 or len(img) < 500:
+            if ri.status != 200 or len(img) < _MIN_CAPTCHA_IMG_BYTES:
                 ctx.log.debug("[captcha] image fetch failed %d (%db)", ri.status, len(img))
                 break
             deg = predictor.predict_rotation(img)
@@ -140,7 +144,7 @@ class CaptchaSolver:
                 f"bless{attempt}",
                 f"STATUS {st}\nLOCATION {rb.headers.get('location')}\nSET-COOKIE {setck}\n\n{body[:2500]}",
             )
-            if st == 200 and not is_cap and not is_boot and len(body) > 5000:
+            if st == 200 and not is_cap and not is_boot and len(body) > _MIN_REAL_PAGE_BYTES:
                 return SolveResult(
                     True,
                     Flow.CAPTCHA_B,

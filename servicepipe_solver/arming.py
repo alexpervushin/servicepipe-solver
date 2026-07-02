@@ -18,9 +18,6 @@ from .cookies import CookieJar
 from .result import Flow, SolveResult
 from .wasm.detect import wasm_version
 
-_MAX_STAGES = 8
-WARMUP_DELAY_S = 1.5
-
 
 class Arming:
     """Runs the flow-A arming loop for one origin over an injected transport."""
@@ -34,7 +31,7 @@ class Arming:
         h = ctx.headers()
 
         await ctx.transport.get(ctx.origin + "/", headers=h)
-        await asyncio.sleep(WARMUP_DELAY_S)
+        await asyncio.sleep(ctx.settings.warmup_delay_s)
         r = await ctx.transport.get(product_url, headers={**h, "Referer": ctx.origin + "/"})
         html = await r.text()
         status = r.status
@@ -78,7 +75,7 @@ class Arming:
         jar = CookieJar()
         cur_url = product_url
         last: ArmedStage | None = None
-        for stage in range(_MAX_STAGES):
+        for stage in range(ctx.settings.max_stages):
             ctx.emit(f"stage{stage}", html)
 
             if pages.is_forbidden(html, status):
@@ -170,6 +167,6 @@ class Arming:
             len(html),
             version,
             cookies=jar.cookies,
-            note=f"still challenged after {_MAX_STAGES} stages",
+            note=f"still challenged after {ctx.settings.max_stages} stages",
             client=client,
         )

@@ -11,7 +11,14 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .config import DEFAULT_PERSONA, DEFAULT_PROFILE, CheckjsProfile, Persona
+from .config import (
+    DEFAULT_PERSONA,
+    DEFAULT_PROFILE,
+    DEFAULT_SETTINGS,
+    CheckjsProfile,
+    Persona,
+    SolveSettings,
+)
 from .fingerprint import FingerprintBuilder
 from .spjs import SpjsBuilder
 from .transport import Transport, reusable_client
@@ -28,6 +35,7 @@ class SolveContext:
     transport: Transport
     persona: Persona = DEFAULT_PERSONA
     profile: CheckjsProfile = DEFAULT_PROFILE
+    settings: SolveSettings = DEFAULT_SETTINGS
     capture: CaptureSink | None = None
     log: logging.Logger = logger
     _runtime: CheckjsRuntime | None = field(default=None, init=False, repr=False)
